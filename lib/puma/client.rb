@@ -562,6 +562,7 @@ module Puma
         te_lwr = te.downcase
         if te.include? ','
           te_ary = te_lwr.split(',').each { |te| te.gsub!(STRIP_OWS, "") }
+          te_ary.reject!(&:empty?)
           te_count = te_ary.count CHUNKED
           te_valid = te_ary[0..-2].all? { |e| ALLOWED_TRANSFER_ENCODING.include? e }
           if te_count > 1

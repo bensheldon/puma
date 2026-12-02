@@ -852,6 +852,26 @@ class TestRequestTransferEncodingInvalid < TestRequestBase
       "Invalid Transfer-Encoding, cannot be combined with Content-Length"
   end
 
+  def test_te_leading_empty_list_element
+    create_client "#{GET_PREFIX}Transfer-Encoding: , chunked\r\n\r\n#{CHUNKED}"
+    assert_equal "HelloWorld", @client.body.string, "Recipient MUST parse and ignore empty list elements (RFC 9110 §5.6.1.2)"
+  end
+
+  def test_te_middle_empty_list_element
+    create_client "#{GET_PREFIX}Transfer-Encoding: gzip, , chunked\r\n\r\n#{CHUNKED}"
+    assert_equal "HelloWorld", @client.body.string, "Recipient MUST parse and ignore empty list elements (RFC 9110 §5.6.1.2)"
+  end
+
+  def test_te_trailing_empty_list_element
+    create_client "#{GET_PREFIX}Transfer-Encoding: chunked, \r\n\r\n#{CHUNKED}"
+    assert_equal "HelloWorld", @client.body.string, "Recipient MUST parse and ignore empty list elements (RFC 9110 §5.6.1.2)"
+  end
+
+  def test_te_only_empty_list_elements
+    assert_invalid "#{GET_PREFIX}Transfer-Encoding: , ,\r\n\r\n",
+      "Invalid Transfer-Encoding, last value must be chunked: ', ,'"
+  end
+
   def test_te_empty_value
     assert_invalid "#{GET_PREFIX}Transfer-Encoding: \r\n\r\n",
       "Invalid Transfer-Encoding, empty value"
